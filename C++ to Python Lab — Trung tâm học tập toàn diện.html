@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ to Python Lab — Trung tâm học tập toàn diện</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for clean IDE aesthetic */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+    .flashcard-inner { transition: transform 0.35s ease; transform-style: preserve-3d; }
+    .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+    .flashcard-front, .flashcard-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .flashcard-back { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 font-sans antialiased overflow-x-hidden">
+  <!-- Mobile Drawer Overlay -->
+  <div id="sidebarOverlay" class="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-40 h-screen w-72 -translate-x-full lg:translate-x-0 transition-transform duration-200 border-r border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex flex-col">
+    <div class="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-zinc-800 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-mono font-bold text-sm shadow-sm">
+          Py
+        </div>
+        <div>
+          <div class="font-bold text-sm leading-tight">C++ to Python Lab</div>
+          <div class="text-[11px] text-slate-500 dark:text-zinc-400">3y C++ → Pythonic &amp; CP</div>
+        </div>
+      </div>
+      <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800" aria-label="Đóng menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <nav id="navLinks" class="flex-1 overflow-y-auto p-3 space-y-1 text-sm">
+      <!-- Populated by JS -->
+    </nav>
+
+    <div class="p-4 border-t border-slate-200 dark:border-zinc-800 text-xs text-slate-500 dark:text-zinc-400 space-y-2 shrink-0">
+      <div class="flex items-center justify-between">
+        <span>Tiến độ tổng</span>
+        <span id="sidebarProgressText" class="font-mono font-semibold text-emerald-600 dark:text-emerald-400">0%</span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-zinc-800 overflow-hidden">
+        <div id="sidebarProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <p class="text-[11px] leading-relaxed">Lưu tự động bằng <code class="font-mono">localStorage</code>. Sẵn sàng đẩy lên GitHub Pages.</p>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="lg:pl-72 flex flex-col min-h-screen">
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-20 h-16 border-b border-slate-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/90 backdrop-blur px-4 lg:px-6 flex items-center gap-3">
+      <button id="openSidebarBtn" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800" aria-label="Mở menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+
+      <!-- Global Search -->
+      <div class="relative flex-1 max-w-xl">
+        <svg class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input
+          id="globalSearchInput"
+          type="text"
+          placeholder="Tìm nhanh hàm, bẫy ngầm, STL mapping, module, thuật ngữ... (Ctrl+K)"
+          class="w-full pl-9 pr-10 py-2 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/60"
+        />
+        <button id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs px-1.5 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300">Esc</button>
+        <!-- Global Search Dropdown -->
+        <div id="globalSearchResults" class="hidden absolute left-0 right-0 mt-2 max-h-96 overflow-y-auto rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-2xl p-2 z-50"></div>
+      </div>
+
+      <!-- Header Right Controls -->
+      <div class="flex items-center gap-2 ml-auto">
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-zinc-800 text-xs font-mono">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="headerProgressText">0/48 hoàn thành</span>
+        </div>
+        <button id="themeToggleBtn" class="p-2 rounded-xl border border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors" title="Chuyển chế độ Sáng / Tối">
+          <svg id="iconSun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414M16.95 16.95l1.414 1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+          <svg id="iconMoon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View -->
+    <main id="mainContent" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+      <!-- Rendered dynamically by JS -->
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-slate-200 dark:border-zinc-800 px-6 py-4 text-xs text-slate-500 dark:text-zinc-500 flex flex-wrap items-center justify-between gap-2">
+      <span>C++ to Python Lab — Single-file Study Dashboard (Zero backend, Zero external state)</span>
+      <span class="font-mono">python run_checks.py --smoke</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    // =========================================================================
+    // STATE & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'cpp_to_python_lab_v1';
+
+    const defaultState = {
+      activeTab: 'overview',
+      activeModule: 'm01',
+      theme: 'dark',
+      roadmapDone: {},
+      exercisesDone: {},
+      m00PartA: {},
+      m00Quiz: {},
+      reviewNotes: {},
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // Ignore quota errors
+      }
+      updateProgressUI();
+    }
+
+    // Apply theme immediately
+    if (state.theme === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'pointer-events-none');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'pointer-events-none');
+      }, 2000);
+    }
+
+    function copyText(text, label = 'Đã sao chép code!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch {
+        showToast('Không thể sao chép');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function codeBlock(code, lang = 'python') {
+      const id = 'cb_' + Math.random().toString(36).slice(2, 9);
+      window.__codeStore = window.__codeStore || {};
+      window.__codeStore[id] = code;
+      return `
+        <div class="relative group rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-900 dark:bg-zinc-950 overflow-hidden">
+          <div class="flex items-center justify-between px-3 py-1.5 bg-slate-800/80 dark:bg-zinc-900 border-b border-slate-700/60 dark:border-zinc-800 text-[11px] font-mono text-slate-300 dark:text-zinc-400">
+            <span>${escapeHtml(lang)}</span>
+            <button onclick="copyText(window.__codeStore['${id}'])" class="px-2 py-0.5 rounded-md bg-slate-700 hover:bg-blue-600 text-slate-200 hover:text-white transition-colors">
+              Copy
+            </button>
+          </div>
+          <pre class="p-3.5 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono text-slate-100"><code>${escapeHtml(code)}</code></pre>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // DATA
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'overview', label: 'Tổng quan & Lộ trình', badge: '8w' },
+      { id: 'm00', label: 'M00 — Chẩn đoán đầu vào', badge: 'Quiz' },
+      { id: 'm01_lab', label: 'M01 — Phòng Lab I/O', badge: 'Lab' },
+      { id: 'cheatsheet', label: 'C++ ↔ Python & 10 Bẫy', badge: '10' },
+      { id: 'builtins', label: 'Tra cứu Hàm & Thư viện', badge: 'Ref' },
+      { id: 'modules', label: 'Lộ trình & Kho Bài Tập', badge: 'M01-07' },
+      { id: 'oj_tester', label: 'Capstone oj_tester', badge: 'CLI' },
+      { id: 'glossary', label: 'Từ điển & Phản biện', badge: '18' },
+    ];
+
+    const ROADMAP_ITEMS = [
+      { id: 'rm_m00', stage: 'Ngày 1', module: 'm00_diagnostic', focus: 'Kiểm tra nền tảng, tự đoán output', output: 'Giải thích được lazy iterator, aliasing, -7 // 2, round(2.5)', tests: 'Quiz /8' },
+      { id: 'rm_m01', stage: 'Tuần 1', module: 'm01_io_and_data_handling', focus: 'Token vs line, EOF, sys.stdin, fast I/O', output: 'run_checks.py m01 PASS + phân biệt split() vs split(" ")', tests: '7 tests' },
+      { id: 'rm_m02', stage: 'Tuần 2', module: 'm02_core_and_memory_model', focus: 'Object reference, LEGB, mutable defaults, copy', output: 'run_checks.py m02 PASS + tự debug bug aliasing', tests: '7 tests' },
+      { id: 'rm_m03', stage: 'Tuần 3', module: 'm03_data_structures', focus: 'deque, Counter, defaultdict, heapq, bisect', output: 'run_checks.py m03 PASS + tie-break heap & bisect', tests: '6 tests' },
+      { id: 'rm_m04', stage: 'Tuần 4', module: 'm04_advanced_python', focus: 'Generator, decorator, with, dataclass, typing', output: 'run_checks.py m04 PASS + generator pipeline O(1) RAM', tests: '7 tests' },
+      { id: 'rm_m05', stage: 'Tuần 5–6', module: 'm05_algorithms_cp', focus: 'Anti-hash, iterative DFS/SegTree, BIT, DSU, DP', output: 'run_checks.py m05 PASS + chuyển 5 bài CP từ C++', tests: '8 tests' },
+      { id: 'rm_m06', stage: 'Tuần 7', module: 'm06_oop_and_software_design', focus: 'ABC vs Protocol, Composition, SOLID, pathlib/json', output: 'run_checks.py m06 PASS + lưu/đọc JSON bằng Path', tests: '2 tests' },
+      { id: 'rm_m07', stage: 'Tuần 8', module: 'm07_beyond + oj_tester', focus: '__slots__, dis, GIL/asyncio, thay std::set, CLI', output: 'run_checks.py m07 PASS + oj_tester stress-test thật', tests: '4 tests' },
+    ];
+
+    const M00_PART_A = [
+      {
+        id: 'qa1',
+        q: '1. input() trả về kiểu dữ liệu gì? (Có giữ \\n cuối dòng không?)',
+        hint: 'Luôn trả về str và TỰ ĐỘNG bỏ ký tự xuống dòng cuối dòng (khác sys.stdin.readline() giữ lại \\n).',
+      },
+      {
+        id: 'qa2',
+        q: '2. split() thực hiện công việc gì? Câu hỏi xoáy: khác gì split(" ") khi input là "1   2\\t3 "?',
+        hint: 'split() không tham số gom mọi whitespace liên tiếp và bỏ đầu/cuối → ["1", "2", "3"]. split(" ") tách cứng theo từng dấu cách đơn → ["1", "", "", "2\\t3", ""] gây ValueError khi map(int, ...)!',
+      },
+      {
+        id: 'qa3',
+        q: '3. map(int, ...) trả về kiểu dữ liệu gì? Nó đã tính hết int(...) chưa hay chờ tới khi duyệt?',
+        hint: 'Trả về map object (lazy iterator). Nó CHƯA tính int(...) ngay mà chỉ chuyển đổi từng phần tử khi bạn kéo giá trị bằng next() / for / list().',
+      },
+      {
+        id: 'qa4',
+        q: '4. Tại sao cần list() ở bên ngoài? Điều gì xảy ra nếu bỏ list() rồi duyệt a 2 lần?',
+        hint: 'Cần list() để ép toàn bộ iterator thành danh sách lưu trong RAM, hỗ trợ indexing a[i], len(a), và duyệt lại. Nếu bỏ list(), lần duyệt thứ 2 sẽ RỖNG [] vì iterator đã cạn!',
+      },
+    ];
+
+    const M00_QUIZ = [
+      { id: 'q1', title: '1. Chia nguyên số âm (C++: -7 / 2 == -3)', code: 'print(-7 // 2, -7 % 2)', answer: '-4 1', explain: 'Python dùng floor division (làm tròn xuống -∞): -7 // 2 == -4, và luôn đảm bảo a == (a // b) * b + (a % b).' },
+      { id: 'q2', title: '2. Aliasing mảng 2 chiều', code: 'g = [[0] * 3] * 2; g[0][1] = 7; print(g)', answer: '[[0, 7, 0], [0, 7, 0]]', explain: 'Phép * 2 nhân bản reference tới CÙNG một list con. Sửa phải dùng [[0] * 3 for _ in range(2)].' },
+      { id: 'q3', title: '3. Lazy iterator một chiều', code: "m = map(int, '1 2 3'.split()); print(list(m), list(m))", answer: '[1, 2, 3] []', explain: 'map() trả về iterator chỉ tiêu thụ 1 lần. Lần thứ 2 đã cạn nên ra [].' },
+      { id: 'q4', title: "4. Banker's rounding", code: 'print(round(2.5), round(3.5))', answer: '2 4', explain: 'Python round() làm tròn .5 về số CHẴN gần nhất (half-to-even), không phải luôn làm tròn lên.' },
+      { id: 'q5', title: "5. split() vs split(' ')", code: "print('1  2'.split(), '1  2'.split(' '))", answer: "['1', '2'] ['1', '', '2']", explain: "split() không tham số gom mọi whitespace; split(' ') tách đúng từng dấu cách đơn -> sinh chuỗi rỗng ''." },
+      { id: 'q6', title: '6. Mutable default argument', code: 'def f(x, a=[]): a.append(x); return a\nprint(f(1), f(2))', answer: '[1] [1, 2]', explain: 'Giá trị mặc định [] chỉ tạo 1 lần lúc định nghĩa hàm, dùng chung qua mọi lần gọi. Fix: a=None.' },
+      { id: 'q7', title: '7. Late binding trong comprehension', code: 'fs = [lambda: i for i in range(3)]; print([f() for f in fs])', answer: '[2, 2, 2]', explain: 'Lambda giữ tham chiếu tới biến i (cuối cùng bằng 2). Sửa bằng lambda i=i: i.' },
+      { id: 'q8', title: '8. Pass-by-assignment (tái gán tham số)', code: 'def rebind(x): x = [9]\na = [1]; rebind(a); print(a)', answer: '[1]', explain: 'Gán x = [9] chỉ đổi nhãn cục bộ x sang object mới; list gốc a bên ngoài không đổi.' },
+    ];
+
+    const IO_PRESETS = {
+      matrix_and_k: {
+        label: 'matrix_and_k.txt',
+        mode: 'line',
+        data: '1 2 3\n4 5 6\n7 8 9\n5\n\n',
+      },
+      ragged_tokens: {
+        label: 'ragged_tokens.txt',
+        mode: 'token',
+        data: '4\n10   20\n30\n40   50  60\n',
+      },
+      eof_stream: {
+        label: 'eof_stream.txt',
+        mode: 'line',
+        data: '2 5\n-1 10\n\n7 8\n',
+      },
+      whitespace_trap: {
+        label: 'whitespace_trap.txt',
+        mode: 'split_space',
+        data: '  12\t  34   \r\n\r\n56   78  ',
+      },
+      csv_empty: {
+        label: 'CSV có ô rỗng',
+        mode: 'csv',
+        data: 'alice, , 20\r\n\nbob,HN,\n,,\n',
+      },
+      commands: {
+        label: 'Commands CLI',
+        mode: 'cmd',
+        data: ' push  10  -5 \n\npop\r\nQuery 1 99\n',
+      },
+    };
+
+    const STL_MAPPING = [
+      { cpp: 'int / long long / __int128', py: 'int', cx: 'Arbitrary', diff: 'Không tràn số, nhưng số càng lớn phép tính càng chậm (không còn O(1) CPU word).' },
+      { cpp: 'double', py: 'float', cx: 'IEEE 754 64b', diff: 'Phép a / b giữa 2 int luôn trả float (mất chính xác khi > 2**53).' },
+      { cpp: 'a / b, a % b (số âm)', py: 'a // b, a % b', cx: 'O(1)', diff: 'C++ truncate về 0 (-7/2 == -3). Python floor về -∞ (-7//2 == -4, -7%2 == 1).' },
+      { cpp: 'std::vector<T>', py: 'list', cx: 'append O(1)*', diff: 'pop(0) là O(n). Chứa con trỏ tới object → tốn RAM & cache miss hơn vector<int>.' },
+      { cpp: 'std::deque<T>', py: 'collections.deque', cx: '2 đầu O(1)', diff: 'Truy cập dq[i] ở giữa là O(n), khác std::deque (O(1)).' },
+      { cpp: 'std::string', py: 'str', cx: 'Immutable', diff: 's += c lặp có thể O(n²). Gom bằng "".join(parts) trong O(n).' },
+      { cpp: 'std::unordered_map', py: 'dict', cx: 'Avg O(1)', diff: 'Giữ thứ tự chèn (3.7+). Key int có nguy cơ anti-hash hack → O(n²).' },
+      { cpp: 'std::unordered_set', py: 'set', cx: 'Avg O(1)', diff: 'Chỉ chứa phần tử hashable (không bỏ list/dict vào set, dùng tuple/frozenset).' },
+      { cpp: 'std::priority_queue (Max)', py: 'heapq (Min-heap!)', cx: 'O(log n)', diff: 'Mặc định Min-heap. Max-heap đảo dấu -x. Bằng nhau sẽ so tiếp phần tử sau của tuple.' },
+      { cpp: 'lower_bound / upper_bound', py: 'bisect_left / right', cx: 'O(log n)', diff: 'Chỉ dùng trên list đã sort. bisect.insort là O(n) do dịch phần tử.' },
+      { cpp: 'std::set / std::map (BST)', py: 'KHÔNG CÓ trong stdlib', cx: '—', diff: 'Thiếu hụt lớn nhất! Dùng lazy heap, BIT + nén tọa độ, sqrt bucket, hoặc sortedcontainers.' },
+      { cpp: 'std::pair / std::tuple', py: 'tuple', cx: 'Immutable', diff: 'Unpacking cực mạnh: a, b = pair. Hashable nếu phần tử con hashable.' },
+      { cpp: 'std::next_permutation', py: 'itertools.permutations', cx: '—', diff: 'Không có in-place next_permutation; sinh iterator toàn bộ (nặng nếu n lớn).' },
+      { cpp: 'std::sort(..., cmp)', py: 'list.sort(key=...) / sorted()', cx: 'O(n log n)', diff: 'Timsort. Python 3 bỏ cmp=; ưu tiên key=, bắt buộc cmp dùng functools.cmp_to_key.' },
+      { cpp: 'std::gcd / std::lcm', py: 'math.gcd / math.lcm', cx: 'O(log min)', diff: 'Hỗ trợ nhiều tham số từ Python 3.9+ (math.gcd(a, b, c)).' },
+      { cpp: 'cin >> x / cout << x', py: 'sys.stdin.buffer / stdout.write', cx: '—', diff: 'input()/print() chậm với n ≥ 10⁵. Đọc bytes & gom output bằng "\\n".join(out).' },
+      { cpp: 'struct + operator<', py: '@dataclass(order=True)', cx: '—', diff: 'Tự sinh __init__, __repr__, __eq__, các toán tử so sánh.' },
+      { cpp: 'void f(vector<int>& a)', py: 'def f(a: list[int]) -> None:', cx: 'By obj ref', diff: 'Sửa nội dung a thấy ở ngoài; gán lại a = [...] KHÔNG đổi biến bên ngoài.' },
+      { cpp: 'const int INF = 1e18;', py: 'INF = 10**18 (hoặc 1 << 60)', cx: '—', diff: 'math.inf là float. So sánh int khổng lồ hoặc dùng // thì 10**18 an toàn hơn.' },
+    ];
+
+    const TEN_TRAPS = [
+      { id: 1, title: 'Chia nguyên & modulo số âm', bad: '-7 // 2   # -4 (không phải -3)\n-7 % 2    #  1 (không phải -1)', good: 'q = abs(a) // abs(b)\nif (a < 0) ^ (b < 0): q = -q\nr = a - q * b  # truncate toward 0 chính xác tuyệt đối' },
+      { id: 2, title: 'Aliasing mảng 2 chiều', bad: 'bad = [[0] * 3] * 2\nbad[0][0] = 99  # [[99, 0, 0], [99, 0, 0]]', good: 'good = [[0] * 3 for _ in range(2)]\ngood[0][0] = 99  # [[99, 0, 0], [0, 0, 0]]' },
+      { id: 3, title: 'Mutable default argument', bad: 'def add_item(x, bucket=[]):\n    bucket.append(x)\n    return bucket  # dùng chung list!', good: 'def add_item(x, bucket: list[int] | None = None):\n    if bucket is None:\n        bucket = []\n    bucket.append(x)\n    return bucket' },
+      { id: 4, title: 'is vs == & integer interning (-5..256)', bad: 'x = 257; y = 257\nx is y  # có thể False! (chỉ 256 trở xuống được cache)', good: 'x == y         # So sánh GIÁ TRỊ luôn dùng ==\nx is None      # Dùng is CHỈ cho singleton (None/True/False)' },
+      { id: 5, title: 'math.sqrt() sai số nguyên > 2**53', bad: 'n = 10**18 + 1\nint(math.sqrt(n))  # Mất precision float 53-bit!', good: 'import math\nmath.isqrt(n)      # Chính xác tuyệt đối mọi int!' },
+      { id: 6, title: "round() Banker's Rounding (half-to-even)", bad: 'round(2.5)  # 2 (KHÔNG PHẢI 3!)\nround(3.5)  # 4', good: 'from decimal import Decimal, ROUND_HALF_UP\nint(Decimal("2.5").quantize(Decimal("1"), rounding=ROUND_HALF_UP))  # 3' },
+      { id: 7, title: 'Single-pass lazy iterator (map/filter/zip)', bad: 'it = map(int, "1 2 3".split())\nprint(list(it))  # [1, 2, 3]\nprint(list(it))  # []  <-- ĐÃ CẠN!', good: 'nums = list(map(int, "1 2 3".split()))\nprint(nums, nums)  # Duyệt lại bao nhiêu lần cũng được' },
+      { id: 8, title: 'Late binding trong closure / lambda', bad: 'funcs = [lambda: i for i in range(3)]\n[f() for f in funcs]  # [2, 2, 2]', good: 'funcs = [lambda i=i: i for i in range(3)]\n[f() for f in funcs]  # [0, 1, 2]' },
+      { id: 9, title: 'sys.setrecursionlimit() không chặn SIGSEGV', bad: 'sys.setrecursionlimit(10**6)\n# DFS cây đường thẳng n = 2e5 → SIGSEGV tràn OS stack!', good: '# Dùng Iterative DFS với explicit stack hoặc\n# Generator trampoline (@bootstrap) trong m05/cp_template.py' },
+      { id: 10, title: 'Anti-Hash Test trên dict/set với key int', bad: 'freq = {}\nfor x in nums: freq[x] = freq.get(x, 0) + 1  # Có thể bị hack O(n²)', good: 'import random\nMASK = random.getrandbits(32)\nfreq[x ^ MASK] = freq.get(x ^ MASK, 0) + 1' },
+    ];
+
+    const BUILTINS_GROUPS = [
+      {
+        title: '1. Hàm xử lý dữ liệu cơ bản (13 hàm)',
+        items: [
+          ['len(x)', 'Độ dài (số phần tử / ký tự)'],
+          ['type(x)', 'Kiểm tra kiểu dữ liệu của object'],
+          ['int(x)', 'Chuyển thành số nguyên (hỗ trợ cả bytes/base)'],
+          ['float(x)', 'Chuyển thành số thực IEEE 754'],
+          ['str(x)', 'Chuyển thành chuỗi'],
+          ['abs(x)', 'Giá trị tuyệt đối'],
+          ['pow(a, b, mod=None)', 'Lũy thừa (hỗ trợ lũy thừa nhanh modulo)'],
+          ['min(x)', 'Giá trị nhỏ nhất'],
+          ['max(x)', 'Giá trị lớn nhất'],
+          ['sum(x)', 'Tổng các phần tử số'],
+          ['round(x)', "Làm tròn (Cẩn thận: Banker's rounding!)"],
+          ['sorted(x)', 'Trả về list MỚI đã sắp xếp (không đổi x)'],
+          ['reversed(x)', 'Trả về iterator đảo ngược'],
+        ],
+      },
+      {
+        title: '2. List methods (11 phương thức)',
+        note: 'Đặc biệt phân biệt: b = sorted(a) tạo list MỚI | a.sort() sắp xếp tại chỗ (trả về None).',
+        items: [
+          ['append(x)', 'Thêm phần tử cuối — O(1) amortized'],
+          ['extend(x)', 'Thêm nhiều phần tử từ iterable'],
+          ['insert(i, x)', 'Chèn phần tử tại vị trí i — O(n)'],
+          ['pop(i=-1)', 'Xóa và trả về phần tử (pop(0) là O(n)!)'],
+          ['remove(x)', 'Xóa phần tử đầu tiên có giá trị x — O(n)'],
+          ['clear()', 'Xóa toàn bộ phần tử'],
+          ['index(x)', 'Tìm vị trí đầu tiên của x'],
+          ['count(x)', 'Đếm số lần xuất hiện của x'],
+          ['sort(key=..., reverse=...)', 'Sắp xếp tại chỗ (Timsort, trả None)'],
+          ['reverse()', 'Đảo ngược tại chỗ'],
+          ['copy()', 'Sao chép nông (shallow copy)'],
+        ],
+      },
+      {
+        title: '3. String methods (13 phương thức)',
+        note: 'Ví dụ chuẩn: s = "1 2 3 4"; a = list(map(int, s.split())) → [1, 2, 3, 4]',
+        items: [
+          ['split(sep=None)', 'Tách chuỗi (không tham số = gom whitespace)'],
+          ['join(iterable)', 'Ghép chuỗi hiệu năng cao O(n)'],
+          ['strip()', 'Xóa khoảng trắng hai đầu'],
+          ['lstrip()', 'Xóa khoảng trắng bên trái'],
+          ['rstrip()', 'Xóa khoảng trắng bên phải'],
+          ['replace(old, new)', 'Thay thế chuỗi con'],
+          ['find(sub)', 'Tìm vị trí (-1 nếu không thấy)'],
+          ['count(sub)', 'Đếm số lần xuất hiện chuỗi con'],
+          ['lower()', 'Chuyển toàn bộ chữ thường'],
+          ['upper()', 'Chuyển toàn bộ chữ hoa'],
+          ['isdigit()', 'Kiểm tra toàn ký tự chữ số'],
+          ['startswith(p)', 'Kiểm tra tiền tố'],
+          ['endswith(s)', 'Kiểm tra hậu tố'],
+        ],
+      },
+      {
+        title: '4. Dictionary & Set methods (11 phương thức)',
+        items: [
+          ['dict.get(k, default=None)', 'Lấy giá trị an toàn không ném KeyError'],
+          ['dict.keys()', 'View các key'],
+          ['dict.values()', 'View các value'],
+          ['dict.items()', 'View các cặp (key, value)'],
+          ['dict.pop(k)', 'Xóa và trả về value của key k'],
+          ['set.add(x)', 'Thêm phần tử vào tập'],
+          ['set.remove(x)', 'Xóa phần tử, ném KeyError nếu không có'],
+          ['set.discard(x)', 'Xóa an toàn, KHÔNG lỗi nếu không có'],
+          ['set.union(b)', 'Hợp (toán tử |)'],
+          ['set.intersection(b)', 'Giao (toán tử &)'],
+          ['set.difference(b)', 'Hiệu (toán tử -)'],
+        ],
+      },
+    ];
+
+    const MODULES_DATA = {
+      m01: {
+        title: 'M01 — Input / Output & Data Handling',
+        goal: 'Nhận bất kỳ cấu trúc input nào trên OJ hoặc log thực tế đều phân biệt ngay line-based vs token-based và parse sạch không ValueError/TLE.',
+        refCodeTitle: 'examples_io_patterns.py (rút gọn)',
+        refCode: `def demo_token_based_reader(raw_bytes: bytes) -> None:
+    tokens = raw_bytes.split()
+    if not tokens:
+        return
+    it = iter(tokens)
+    n = int(next(it))
+    values = [int(next(it)) for _ in range(n)]`,
+        exercises: [
+          { id: 'm01_1', name: 'parse_matrix_and_k(raw: str)', desc: 'Input gồm ma trận số nguyên (mỗi hàng 1 dòng) và dòng cuối chứa số nguyên k. Có thể có dòng trống thừa đầu/cuối/giữa và \\t, \\r\\n.', hint: 'Lọc dòng rỗng bằng [line.strip() for line in raw.splitlines() if line.strip()].', trap: 'Lấy lines[-1] khi cuối file có dòng trống → ValueError.' },
+          { id: 'm01_2', name: 'parse_token_testcases(raw_bytes: bytes)', desc: 'Dạng bytes kiểu cin >> t: token đầu là t, mỗi testcase có n theo sau là n số nguyên (ngắt dòng tự do).', hint: 'Dùng it = iter(raw_bytes.split()) và int(next(it)). Không decode sang str!', trap: 'Slicing tokens[1:] tạo bản sao list lớn trong RAM.' },
+          { id: 'm01_3', name: 'sum_pairs_until_eof(raw: str)', desc: 'Mỗi dòng không rỗng có 2 số nguyên a b (không biết trước số dòng). Trả list a + b. Input rỗng → [].', hint: 'Duyệt raw.splitlines(), bỏ dòng mà line.split() rỗng.', trap: 'Quên xử lý EOF trên file chỉ toàn whitespace.' },
+          { id: 'm01_4', name: 'parse_csv_strict_empty_fields(raw: str)', desc: 'Phân tách bằng dấu phẩy `,`. Phải giữ nguyên các ô rỗng giữa 2 dấu phẩy và strip mỗi ô.', hint: 'Dùng line.split(",") — đây là lúc split(sep) cần thiết.', trap: 'Dùng split() thay split(",") làm mất ô rỗng.' },
+          { id: 'm01_5', name: 'format_fast_output(matrix)', desc: 'Chuyển ma trận thành chuỗi output chuẩn OJ (không space thừa cuối hàng, rỗng → "", không rỗng kết thúc bằng 1 \\n).', hint: 'Dùng "\\n".join(" ".join(map(str, row)) for row in matrix).', trap: 'Nối chuỗi += trong vòng lặp lớn → O(n²).' },
+          { id: 'm01_6', name: 'parse_key_value_commands(raw: str)', desc: 'Mỗi dòng không rỗng là lệnh dạng PUSH 10 20, POP, QUERY 1 5. Chuẩn hóa tên lệnh thành UPPERCASE.', hint: 'parts = line.split(); cmd = parts[0].upper(); args = list(map(int, parts[1:])).', trap: 'Case-sensitivity và whitespace thừa giữa lệnh và tham số.' },
+        ],
+      },
+      m02: {
+        title: 'M02 — Core & Object / Memory Model',
+        goal: 'Hiểu bản chất biến trong Python là name binding trỏ tới object, tránh aliasing, mutable default, lỗi chính xác số nguyên lớn.',
+        refCodeTitle: 'examples_object_model.py',
+        refCode: `orig = [[1, 2], [3, 4]]
+shallow = orig.copy()       # list con DÙNG CHUNG!
+deep = copy.deepcopy(orig)  # độc lập hoàn toàn
+good_closures = [lambda i=i: i for i in range(3)]`,
+        exercises: [
+          { id: 'm02_1', name: 'make_grid(rows, cols, fill=0)', desc: 'Tạo ma trận rows × cols chứa fill, đảm bảo các hàng KHÔNG dùng chung reference.', hint: 'List comprehension [[fill] * cols for _ in range(rows)].', trap: '[[fill] * cols] * rows gây aliasing.' },
+          { id: 'm02_2', name: 'append_unique_tag(tag, target=None)', desc: 'Thêm tag vào target nếu chưa có; nếu target là None thì tạo list mới.', hint: 'Dùng default None rồi if target is None: target = [].', trap: 'Mutable default argument target=[].' },
+          { id: 'm02_3', name: 'cpp_div_mod(a, b)', desc: 'Mô phỏng chia nguyên & modulo kiểu C++ (truncate toward zero) cho mọi số nguyên kể cả > 2**53. b == 0 → ZeroDivisionError.', hint: 'q = abs(a) // abs(b), gán dấu rồi r = a - q * b.', trap: 'int(a / b) sai khi số > 2**53; -7 // 2 ra -4.' },
+          { id: 'm02_4', name: 'round_half_up_int(value: str)', desc: 'Làm tròn nửa xa số 0 (ROUND_HALF_UP) từ chuỗi số thập phân về int.', hint: 'decimal.Decimal(value).quantize(Decimal("1"), rounding=ROUND_HALF_UP).', trap: 'round(2.5) == 2 (Banker\'s rounding).' },
+          { id: 'm02_5', name: 'exact_is_perfect_square(n)', desc: 'Kiểm tra số chính phương chính xác với số nguyên lớn tùy ý (vd 10**36 - 1). n < 0 → False.', hint: 'r = math.isqrt(n); return r * r == n.', trap: 'math.sqrt(n) mất độ chính xác 53-bit float.' },
+          { id: 'm02_6', name: 'make_multipliers(factors)', desc: 'Trả về list các hàm f(x) -> x * factor tương ứng từng factor.', hint: 'lambda x, f=f: x * f.', trap: 'Late binding khiến tất cả trả factor cuối cùng.' },
+          { id: 'm02_7', name: 'clone_and_increment_matrix(mat, delta)', desc: 'Trả về bản sao độc lập hoàn toàn với mọi phần tử cộng delta, không sửa mat gốc.', hint: '[[x + delta for x in row] for row in mat].', trap: 'mat.copy() chỉ copy nông hàng ngoài.' },
+        ],
+      },
+      m03: {
+        title: 'M03 — Data Structures & Core Stdlib',
+        goal: 'Chọn đúng cấu trúc dữ liệu theo độ phức tạp thật trong CPython (deque, Counter, defaultdict, heapq, bisect).',
+        refCodeTitle: 'examples_stdlib_ds.py',
+        refCode: `pq = []
+for idx, (prio, payload) in enumerate(tasks):
+    heapq.heappush(pq, (prio, idx, payload))  # tie-breaker idx tránh lỗi so dict!`,
+        exercises: [
+          { id: 'm03_1', name: 'group_anagrams(words)', desc: 'Nhóm các từ là anagram của nhau. Sort từ trong mỗi nhóm và sort nhóm theo phần tử đầu.', hint: 'defaultdict(list) với key là tuple sorted hoặc đếm tần suất 26 chữ cái.', trap: 'Dùng list làm key dict → TypeError unhashable.' },
+          { id: 'm03_2', name: 'top_k_frequent(nums, k)', desc: 'Trả về k giá trị xuất hiện nhiều nhất; cùng tần suất ưu tiên giá trị nhỏ hơn.', hint: 'Counter + sorted(..., key=lambda kv: (-kv[1], kv[0])).', trap: 'Quên đảo dấu tie-break tần suất.' },
+          { id: 'm03_3', name: 'sliding_window_max(nums, k)', desc: 'Tìm max trên từng cửa sổ độ dài k trong O(n). k <= 0 hoặc k > len(nums) → [].', hint: 'Monotonic collections.deque lưu index.', trap: 'Dùng list.pop(0) làm TLE O(n*k).' },
+          { id: 'm03_4', name: 'count_in_range(sorted_arr, low, high)', desc: 'Đếm số phần tử thỏa low <= x <= high trong O(log n). low > high → 0.', hint: 'bisect_right(arr, high) - bisect_left(arr, low).', trap: 'Nhầm lẫn inclusive/exclusive giữa bisect_left và bisect_right.' },
+          { id: 'm03_5', name: 'k_smallest_pairs_sum(a, b, k)', desc: 'Tìm k cặp (x, y) có tổng nhỏ nhất từ 2 mảng có thể chưa sort. Chạy tốt với n=2000, k=200.', hint: 'Sort a, b rồi đẩy frontier (a[i]+b[j], i, j) vào heapq.', trap: 'Sinh hết n² cặp gây MLE/TLE.' },
+          { id: 'm03_6', name: 'symmetric_diff_sorted(a, b)', desc: 'Danh sách tăng dần các phần tử chỉ nằm ở 1 trong 2 tập a hoặc b (không trùng).', hint: 'sorted(set(a) ^ set(b)).', trap: 'Quên loại trùng lặp trong từng mảng.' },
+        ],
+      },
+      m04: {
+        title: 'M04 — Advanced & Modern Python',
+        goal: 'Cầu nối viết code Pythonic: Generator, Decorator, Context Manager, dataclass, Type Hints, Structural Pattern Matching.',
+        refCodeTitle: 'examples_pythonic.py',
+        refCode: `@dataclass(frozen=True, slots=True)
+class Point:
+    x: int
+    y: int
+
+def describe_command(cmd: tuple) -> str:
+    match cmd:
+        case ("QUIT",): return "Shutting down"
+        case ("MOVE", x, y): return f"Move to ({x}, {y})"`,
+        exercises: [
+          { id: 'm04_1', name: 'chunked(iterable, size)', desc: 'Generator chia luồng thành batch tối đa size. size <= 0 → ValueError. Phải dùng yield (lazy).', hint: 'Gom batch list rồi yield khi len(batch) == size.', trap: 'Ép iterable thành list() làm mất tính lazy O(1) RAM.' },
+          { id: 'm04_2', name: 'retry(max_attempts, exceptions=...)', desc: 'Parameterized decorator retry khi gặp exception chỉ định. Giữ __name__/__doc__ bằng @functools.wraps.', hint: 'max_attempts < 1 → ValueError; exception khác phải re-raise ngay.', trap: 'Nuốt nhầm exception không nằm trong tuple exceptions.' },
+          { id: 'm04_3', name: 'SuppressAndCount(*exc_types)', desc: 'Context manager (__enter__/__exit__) nuốt lỗi thuộc exc_types, tăng count và lưu last_exception.', hint: 'Trả True từ __exit__ để nuốt lỗi, False để propagate.', trap: 'Quên cho lỗi ngoài exc_types bay ra ngoài.' },
+          { id: 'm04_4', name: 'largest_number_string(nums)', desc: 'Ghép số nguyên không âm thành chuỗi số lớn nhất bằng functools.cmp_to_key.', hint: 'So sánh a+b vs b+a; edge case [0, 0, 0] → "0".', trap: 'Trả về "000" thay vì "0".' },
+          { id: 'm04_5', name: 'TaskRecord (@dataclass frozen)', desc: 'Validate trong __post_init__: title strip không rỗng, 1 <= priority <= 5, sai → ValueError.', hint: 'Dùng @dataclass(frozen=True) và raise ValueError trong __post_init__.', trap: 'Bỏ quên kiểm tra title toàn khoảng trắng.' },
+          { id: 'm04_6', name: 'eval_expr_command(tokens)', desc: 'Dùng match/case hỗ trợ ADD, SUB, MUL, NEG, SUM (*xs). Lệnh sai → ValueError.', hint: 'case ["SUM", *xs]: return sum(map(int, xs)).', trap: 'Không bắt case _ mặc định để ném ValueError.' },
+          { id: 'm04_7', name: 'compose(*funcs)', desc: 'compose(f, g, h)(x) == f(g(h(x))). Không truyền hàm → hàm đồng nhất.', hint: 'Duyệt reversed(funcs) trong wrapper.', trap: 'Áp dụng ngược thứ tự từ trái sang phải.' },
+        ],
+      },
+      m05: {
+        title: 'M05 — Algorithms & CP Pitfalls',
+        goal: 'Chuyển thuật toán C++ sang Python chạy nhanh và an toàn: Iterative SegTree, BIT, DSU, Dijkstra, chống SIGSEGV & Anti-Hash.',
+        refCodeTitle: 'cp_template.py — @bootstrap trampoline',
+        refCode: `def bootstrap(func):
+    stack = []
+    def wrapped(*args, **kwargs):
+        if stack: return func(*args, **kwargs)
+        to = func(*args, **kwargs)
+        while True:
+            if isinstance(to, Generator):
+                stack.append(to); to = next(to)
+            else:
+                stack.pop()
+                if not stack: break
+                to = stack[-1].send(to)
+        return to
+    return wrapped`,
+        exercises: [
+          { id: 'm05_1', name: 'coordinate_compress(nums)', desc: 'Rời rạc hóa mảng về hạng 0..m-1 giữ thứ tự gốc.', hint: 'rank = {v: i for i, v in enumerate(sorted(set(nums)))}.', trap: 'Dùng list.index() → O(n²).' },
+          { id: 'm05_2', name: 'count_inversions(nums)', desc: 'Đếm cặp nghịch thế (i < j, nums[i] > nums[j]) trong O(n log n).', hint: 'Coordinate compression + Fenwick Tree hoặc Merge Sort.', trap: 'Duyệt 2 vòng for → TLE.' },
+          { id: 'm05_3', name: 'FenwickTree (0-indexed API)', desc: 'Hỗ trợ add(idx, delta), prefix_sum(idx), range_sum(left, right).', hint: 'Bên trong dùng mảng bit 1-indexed độ dài n + 1.', trap: 'Nhầm biên idx < 0 hoặc left > right.' },
+          { id: 'm05_4', name: 'DSU (Union-Find)', desc: 'Path compression (iterative) + union by size: find, union, component_size.', hint: 'Trả True nếu union gộp 2 tập mới, False nếu cùng tập.', trap: 'Đệ quy find() sâu trên chain chưa nén.' },
+          { id: 'm05_5', name: 'shortest_paths_dijkstra(n, edges, src)', desc: 'Đồ thị có hướng trọng số w >= 0. Không tới được trả -1.', hint: 'heapq + lazy deletion (if d != dist[u]: continue).', trap: 'Quên bỏ qua state cũ trong heap gây TLE.' },
+          { id: 'm05_6', name: 'deep_tree_subtree_sizes(n, edges, root=0)', desc: 'CẤM ĐỆ QUY! Tính kích thước cây con với test đường thẳng n = 15_000.', hint: 'Iterative BFS/DFS tạo order + parent, rồi duyệt ngược order cộng size vào parent.', trap: 'Đệ quy thường → RecursionError / SIGSEGV.' },
+          { id: 'm05_7', name: 'coin_change_min_coins(coins, amount)', desc: 'DP 1D số đồng xu ít nhất tạo amount. amount==0 → 0, không được → -1.', hint: 'dp = [INF] * (amount + 1); dp[0] = 0.', trap: 'Dùng math.inf (float) chậm hơn int INF = amount + 1.' },
+          { id: 'm05_8', name: 'range_max_query_update(n, ops)', desc: 'Iterative Segment Tree hỗ trợ SET idx val và MAX l r (inclusive).', hint: 'Mảng 2*n bottom-up, nhanh gấp 3–5× bản đệ quy.', trap: 'Sai nửa mở [l, r+1) khi chuyển từ inclusive [l, r].' },
+        ],
+      },
+      m06: {
+        title: 'M06 — OOP, SOLID & File Engineering',
+        goal: 'Thiết kế Pythonic OOP với Protocol (structural typing), Composition, @property, validation và pathlib.Path + json.',
+        refCodeTitle: 'examples_oop_modern.py',
+        refCode: `class GradeStrategy(Protocol):
+    def compute(self, scores: list[float]) -> float: ...
+
+with tempfile.TemporaryDirectory() as tmp:
+    p = Path(tmp) / "course.json"
+    p.write_text(json.dumps(asdict(cs), ensure_ascii=False, indent=2), encoding="utf-8")`,
+        exercises: [
+          { id: 'm06_1', name: 'CourseGrade (@dataclass frozen)', desc: 'Validate code (không rỗng sau strip), credits > 0, 0.0 <= score_10 <= 10.0. Property score_4 quy đổi thang 4.', hint: 'Kiểm tra từng điều kiện trong __post_init__ và ném ValueError.', trap: 'Chấp nhận mã môn toàn khoảng trắng hoặc credits <= 0.' },
+          { id: 'm06_2', name: 'Transcript', desc: 'Quản lý bảng điểm cá nhân: add (ghi đè trùng code), courses (trả bản sao!), gpa_4 (có trọng số), save_json/load_json bằng pathlib.Path.', hint: 'Dùng self._items: dict[str, CourseGrade] bên trong __init__.', trap: 'Mutable class attribute chia sẻ giữa mọi Transcript; trả trực tiếp list nội bộ.' },
+        ],
+      },
+      m07: {
+        title: 'M07 — Beyond the Roadmap (Khó & Mới)',
+        goal: 'Hiểu sâu CPython internals (bytecode dis, __slots__, tracemalloc, array.array), GIL vs Thread/Async/Process và thay thế std::set.',
+        refCodeTitle: 'examples_internals_perf.py',
+        refCode: `class SlottedPoint:
+    __slots__ = ("x", "y")  # Không tạo __dict__ → tiết kiệm RAM mạnh!
+    def __init__(self, x: int, y: int) -> None:
+        self.x = x; self.y = y`,
+        exercises: [
+          { id: 'm07_1', name: 'LazyMinHeap (multiset xóa bất kỳ)', desc: 'push(x), remove(x) (không có → KeyError), peek_min(), pop_min() (rỗng → IndexError), __len__().', hint: 'heapq + dict _alive lưu số lượng bản sao hợp lệ; dọn đỉnh rác trước khi peek/pop.', trap: 'Quên dọn các phần tử đã xóa nằm ở đầu heap.' },
+          { id: 'm07_2', name: 'SlottedLogEvent (__slots__)', desc: 'Khai báo __slots__ = ("level", "service", "latency_ms") để test hasattr(ev, "__dict__") == False.', hint: 'Thêm __slots__ ở cấp class.', trap: 'Thiếu __slots__ khiến mỗi object sinh __dict__ ngốn RAM.' },
+          { id: 'm07_3', name: 'summarize_error_services(lines)', desc: 'Streaming log analyzer O(unique services) RAM. Đếm dòng level == "ERROR" theo service.', hint: 'Duyệt trực tiếp for line in lines: (KHÔNG list(lines)!).', trap: 'Gọi list(lines) với luồng log hàng triệu dòng → MLE.' },
+          { id: 'm07_4', name: 'gather_square_sum(nums, delay_s=0.0)', desc: 'Dùng asyncio.gather chạy bất đồng bộ các coroutine tính x*x và trả về tổng bình phương.', hint: 'await asyncio.gather(*(worker(x) for x in nums)).', trap: 'await tuần tự trong vòng for thay vì asyncio.gather.' },
+        ],
+      },
+    };
+
+    const GLOSSARY = [
+      { en: 'Mutable / Immutable', vi: 'Thay đổi được tại chỗ / bất biến sau khi tạo.' },
+      { en: 'Aliasing', vi: 'Hai biến cùng trỏ tới một object trong bộ nhớ → sửa 1 biến ảnh hưởng biến kia.' },
+      { en: 'Shallow copy vs Deep copy', vi: 'Sao chép nông (chỉ lớp ngoài) vs sao chép sâu (đệ quy cả object lồng bên trong).' },
+      { en: 'Iterable vs Iterator', vi: 'Đối tượng lặp được (list, str) vs bộ sinh tuần tự một chiều (iter(), map(), generator).' },
+      { en: 'Lazy evaluation', vi: 'Đánh giá lười: chỉ tính phần tử khi thực sự cần (next()).' },
+      { en: 'Amortized complexity', vi: 'Độ phức tạp khấu hao trung bình theo chuỗi thao tác (VD: list.append).' },
+      { en: 'Hashable', vi: 'Có __hash__() bất biến và __eq__() nhất quán để làm key của dict / phần tử của set.' },
+      { en: 'Namespace / Scope (LEGB)', vi: 'Không gian tên / Phạm vi: Local -> Enclosing -> Global -> Built-in.' },
+      { en: 'Late binding', vi: 'Biến trong closure được tra giá trị lúc gọi hàm, không phải lúc tạo hàm.' },
+      { en: 'Duck typing / Structural typing', vi: 'Quan tâm object làm được gì (có method nào) hơn là kế thừa class nào (Protocol).' },
+      { en: 'Context manager', vi: 'Đối tượng hỗ trợ giao thức with (__enter__ / __exit__) để tự giải phóng tài nguyên.' },
+      { en: 'Boilerplate', vi: 'Đoạn code khung lặp đi lặp lại.' },
+      { en: 'Anti-pattern', vi: 'Cách viết phổ biến nhưng gây hại về hiệu năng, bảo trì hoặc tạo bug ngầm.' },
+      { en: 'Deterministic / Flaky test', vi: 'Chạy lúc nào cũng cho cùng kết quả / lúc xanh lúc đỏ khó tái hiện.' },
+      { en: 'Edge case / Corner case', vi: 'Trường hợp biên (rỗng, 1 phần tử, âm, trùng lặp, tràn precision...).' },
+      { en: 'Idempotent', vi: 'Gọi nhiều lần cho cùng trạng thái như gọi 1 lần.' },
+      { en: 'Free-threaded / GIL', vi: 'Không còn Global Interpreter Lock / Khóa toàn cục khiến thread Python không chạy song song bytecode CPU.' },
+      { en: 'Coordinate compression', vi: 'Rời rạc hóa giá trị (ánh xạ miền giá trị lớn về [0..m-1]).' },
+    ];
+
+    const REVIEW_QUESTIONS = [
+      { key: 'Hidden Assumption', desc: 'Code mình vừa viết đang ngầm giả định input luôn sạch, không rỗng, không số âm, không \\r\\n, không trùng lặp?' },
+      { key: 'C++ Carryover Bias', desc: 'Chỗ nào đang viết theo thói quen C++ (range(len(a)), list.pop(0), math.sqrt, sợ tràn int, getter/setter)?' },
+      { key: 'Worst-case Blind Spot', desc: 'Nếu n = 2×10⁵ hoặc hack test (anti-hash, graph đường thẳng), dòng nào nổ TLE / MLE / SIGSEGV đầu tiên?' },
+      { key: 'Missing Context', desc: 'Mình có đang chọn thuật toán khi chưa biết ràng buộc T, N, A[i], memory limit, hay line-based vs token-based?' },
+      { key: 'Trade-off', desc: 'Cách "ngắn 1 dòng" của Python (comprehension 3 tầng, lru_cache) có đáng đổi lấy độ khó đọc / RAM / bug ngầm?' },
+    ];
+
+    // Total tracked items: 8 roadmap + 40 exercises = 48
+    function getAllExerciseIds() {
+      return Object.values(MODULES_DATA).flatMap(m => m.exercises.map(e => e.id));
+    }
+
+    function updateProgressUI() {
+      const rmIds = ROADMAP_ITEMS.map(r => r.id);
+      const exIds = getAllExerciseIds();
+      const total = rmIds.length + exIds.length;
+      const done = rmIds.filter(id => state.roadmapDone[id]).length + exIds.filter(id => state.exercisesDone[id]).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      const sText = document.getElementById('sidebarProgressText');
+      const sBar = document.getElementById('sidebarProgressBar');
+      const hText = document.getElementById('headerProgressText');
+      if (sText) sText.textContent = `${pct}%`;
+      if (sBar) sBar.style.width = `${pct}%`;
+      if (hText) hText.textContent = `${done}/${total} hoàn thành`;
+    }
+
+    // =========================================================================
+    // NAVIGATION & GLOBAL SEARCH
+    // =========================================================================
+    function renderNav() {
+      const nav = document.getElementById('navLinks');
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.activeTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl font-medium transition-colors text-left ${
+            active
+              ? 'bg-blue-600 text-white shadow-sm'
+              : 'text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800'
+          }">
+            <span class="truncate">${escapeHtml(item.label)}</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded-md ${
+              active ? 'bg-blue-500 text-white' : 'bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'
+            }">${escapeHtml(item.badge)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function switchTab(tabId, subModule) {
+      state.activeTab = tabId;
+      if (subModule) state.activeModule = subModule;
+      saveState();
+      renderNav();
+      renderMain();
+      closeMobileSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+
+    // Global Search Index
+    function buildSearchIndex() {
+      const idx = [];
+      STL_MAPPING.forEach(m => idx.push({ title: `${m.cpp} ↔ ${m.py}`, sub: m.diff, cat: 'STL', tab: 'cheatsheet' }));
+      TEN_TRAPS.forEach(t => idx.push({ title: `Bẫy #${t.id}: ${t.title}`, sub: '10 cú lừa C++ → Python', cat: 'Trap', tab: 'cheatsheet' }));
+      BUILTINS_GROUPS.forEach(g => g.items.forEach(([fn, desc]) => idx.push({ title: fn, sub: desc, cat: 'Built-in', tab: 'builtins' })));
+      Object.entries(MODULES_DATA).forEach(([mk, m]) => {
+        m.exercises.forEach(ex => idx.push({ title: `${mk.toUpperCase()}: ${ex.name}`, sub: ex.desc, cat: 'Exercise', tab: 'modules', mod: mk }));
+      });
+      GLOSSARY.forEach(g => idx.push({ title: g.en, sub: g.vi, cat: 'Glossary', tab: 'glossary' }));
+      return idx;
+    }
+    const SEARCH_INDEX = buildSearchIndex();
+
+    function handleGlobalSearch(q) {
+      const box = document.getElementById('globalSearchResults');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const query = q.trim().toLowerCase();
+      if (!query) {
+        box.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+      clearBtn.classList.remove('hidden');
+      const hits = SEARCH_INDEX.filter(
+        it => it.title.toLowerCase().includes(query) || it.sub.toLowerCase().includes(query)
+      ).slice(0, 12);
+
+      if (!hits.length) {
+        box.innerHTML = `<div class="p-3 text-sm text-slate-500 dark:text-zinc-400">Không tìm thấy kết quả cho "${escapeHtml(q)}".</div>`;
+      } else {
+        box.innerHTML = hits.map(h => `
+          <button onclick="switchTab('${h.tab}', '${h.mod || ''}'); document.getElementById('globalSearchResults').classList.add('hidden');" class="w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-sm font-medium truncate">${escapeHtml(h.title)}</div>
+              <div class="text-xs text-slate-500 dark:text-zinc-400 truncate">${escapeHtml(h.sub)}</div>
+            </div>
+            <span class="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">${h.cat}</span>
+          </button>
+        `).join('');
+      }
+      box.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // VIEW RENDERERS
+    // =========================================================================
+    function renderMain() {
+      const main = document.getElementById('mainContent');
+      switch (state.activeTab) {
+        case 'overview': main.innerHTML = viewOverview(); break;
+        case 'm00': main.innerHTML = viewM00(); break;
+        case 'm01_lab': main.innerHTML = viewM01Lab(); runIOPlayground(); break;
+        case 'cheatsheet': main.innerHTML = viewCheatsheet(); break;
+        case 'builtins': main.innerHTML = viewBuiltins(); break;
+        case 'modules': main.innerHTML = viewModules(); break;
+        case 'oj_tester': main.innerHTML = viewOJTester(); break;
+        case 'glossary': main.innerHTML = viewGlossary(); break;
+        default: main.innerHTML = viewOverview();
+      }
+    }
+
+    // --- 1. OVERVIEW & ROADMAP ---
+    function viewOverview() {
+      return `
+        <section class="space-y-6">
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-xs font-mono mb-3">
+              3 năm C++ &amp; CP → Pythonic Engineering
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Trung tâm học tập C++ to Python Lab</h1>
+            <p class="mt-2 text-slate-600 dark:text-zinc-400 text-sm sm:text-base max-w-3xl leading-relaxed">
+              Không học Python như người chưa từng lập trình, và <strong>tránh học vẹt hàm có sẵn</strong>. Mục tiêu là chuyển tư duy thuật toán từ C++ sang Python, làm chủ 3 trụ cột cốt lõi và né toàn bộ bẫy ngầm hiệu năng/ngữ nghĩa.
+            </p>
+            <div class="grid sm:grid-cols-3 gap-3 mt-5">
+              <div class="rounded-xl border border-slate-200 dark:border-zinc-800 p-4 bg-slate-50 dark:bg-zinc-950/50">
+                <div class="text-xs font-mono text-blue-600 dark:text-blue-400 mb-1">01. PYTHON CORE</div>
+                <div class="font-semibold text-sm">Cú pháp, object model, kiểu dữ liệu, phạm vi LEGB, hàm.</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-zinc-800 p-4 bg-slate-50 dark:bg-zinc-950/50">
+                <div class="text-xs font-mono text-emerald-600 dark:text-emerald-400 mb-1">02. COMPETITIVE PROGRAMMING</div>
+                <div class="font-semibold text-sm">Fast I/O, thư viện stdlib, iterative DFS/SegTree, anti-hash.</div>
+              </div>
+              <div class="rounded-xl border border-slate-200 dark:border-zinc-800 p-4 bg-slate-50 dark:bg-zinc-950/50">
+                <div class="text-xs font-mono text-amber-600 dark:text-amber-400 mb-1">03. SOFTWARE DEVELOPMENT</div>
+                <div class="font-semibold text-sm">OOP/Protocol, pathlib/json, typing, pyproject.toml, CI.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Critique Box -->
+          <div class="rounded-2xl border border-amber-300/70 dark:border-amber-700/50 bg-amber-50/70 dark:bg-amber-950/20 p-5 space-y-3">
+            <div class="flex items-center gap-2 font-bold text-amber-900 dark:text-amber-300">
+              <span>⚠️ Phản biện lộ trình gốc: 4 điểm mù cần vá ngay</span>
+            </div>
+            <ul class="grid sm:grid-cols-2 gap-3 text-sm text-amber-950 dark:text-amber-100/90">
+              <li class="p-3 rounded-xl bg-white/70 dark:bg-zinc-900/60 border border-amber-200 dark:border-amber-800/50">
+                <strong>1. Bẫy ngữ nghĩa &amp; hiệu năng CP:</strong> -7 // 2 == -4, math.sqrt sai khi &gt; 2⁵³, không có std::set/std::map, đệ quy sâu gây SIGSEGV, anti-hash O(n²) trên dict/set int.
+              </li>
+              <li class="p-3 rounded-xl bg-white/70 dark:bg-zinc-900/60 border border-amber-200 dark:border-amber-800/50">
+                <strong>2. Thiếu Python hiện đại:</strong> Type Hints, dataclasses, Context Manager, Decorator, match/case, Protocol vs ABC, ruff/mypy/pytest/CI.
+              </li>
+              <li class="p-3 rounded-xl bg-white/70 dark:bg-zinc-900/60 border border-amber-200 dark:border-amber-800/50">
+                <strong>3. Thiếu tầng sâu (Internals &amp; GIL):</strong> Bytecode dis, __slots__ vs __dict__, array.array, tracemalloc, Thread/asyncio (I/O) vs Process (CPU).
+              </li>
+              <li class="p-3 rounded-xl bg-white/70 dark:bg-zinc-900/60 border border-amber-200 dark:border-amber-800/50">
+                <strong>4. Bẫy checklist 4–6 tuần:</strong> Nhồi quá nhiều dễ lướt qua. Repo chia lại <strong>8 tuần có 41 test checkpoint tự động</strong>.
+              </li>
+            </ul>
+          </div>
+
+          <!-- 8-Week Roadmap Table -->
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between">
+              <h2 class="font-bold text-base">Lộ trình thực tế 8 tuần (41 test checkpoint)</h2>
+              <span class="text-xs font-mono text-slate-500 dark:text-zinc-400">Tick để lưu localStorage</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 dark:bg-zinc-950 text-xs uppercase text-slate-500 dark:text-zinc-400 border-b border-slate-200 dark:border-zinc-800">
+                  <tr>
+                    <th class="px-4 py-3 w-12">Xong</th>
+                    <th class="px-4 py-3">Giai đoạn</th>
+                    <th class="px-4 py-3">Module</th>
+                    <th class="px-4 py-3">Trọng tâm</th>
+                    <th class="px-4 py-3">Đầu ra bắt buộc</th>
+                    <th class="px-4 py-3 text-right">Checkpoint</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-zinc-800">
+                  ${ROADMAP_ITEMS.map(r => {
+                    const checked = !!state.roadmapDone[r.id];
+                    return `
+                      <tr class="hover:bg-slate-50 dark:hover:bg-zinc-800/40 ${checked ? 'opacity-65' : ''}">
+                        <td class="px-4 py-3">
+                          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleRoadmap('${r.id}')" class="w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
+                        </td>
+                        <td class="px-4 py-3 font-mono text-xs whitespace-nowrap text-blue-600 dark:text-blue-400">${escapeHtml(r.stage)}</td>
+                        <td class="px-4 py-3 font-mono text-xs font-semibold">${escapeHtml(r.module)}</td>
+                        <td class="px-4 py-3">${escapeHtml(r.focus)}</td>
+                        <td class="px-4 py-3 text-xs text-slate-600 dark:text-zinc-400">${escapeHtml(r.output)}</td>
+                        <td class="px-4 py-3 text-right font-mono text-xs text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${escapeHtml(r.tests)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Official Docs & Git CLI Push -->
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 space-y-3">
+              <h2 class="font-bold text-base">Tài liệu chính thống nên dùng</h2>
+              <div class="space-y-2 text-sm">
+                ${[
+                  ['Python Tutorial', 'https://docs.python.org/3/tutorial/', 'Nền tảng chính thức từ Python.org'],
+                  ['Python Standard Library', 'https://docs.python.org/3/library/', 'Tra cứu sys, collections, heapq, bisect, math...'],
+                  ['Python Data Model', 'https://docs.python.org/3/reference/datamodel.html', 'Đọc sau M02 để hiểu dunder & object model'],
+                  ['Time Complexity Wiki', 'https://wiki.python.org/moin/TimeComplexity', 'Độ phức tạp thật của list, dict, set, deque'],
+                  ['Real Python', 'https://realpython.com/', 'Hướng dẫn thực chiến & best practices'],
+                ].map(([title, url, desc]) => `
+                  <a href="${url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-zinc-800 hover:border-blue-500/60 hover:bg-blue-50/40 dark:hover:bg-blue-950/20 transition-colors">
+                    <div>
+                      <div class="font-semibold text-blue-600 dark:text-blue-400">${title}</div>
+                      <div class="text-xs text-slate-500 dark:text-zinc-400">${desc}</div>
+                    </div>
+                    <span class="text-slate-400">↗</span>
+                  </a>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 space-y-3">
+              <h2 class="font-bold text-base">Đẩy repo lên GitHub (Git CLI)</h2>
+              <p class="text-xs text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 rounded-xl p-3">
+                <strong>Cảnh báo:</strong> Không kéo-thả trực tiếp lên giao diện web GitHub vì sẽ dễ <strong>bỏ sót file/thư mục ẩn</strong> như <code>.gitignore</code> và <code>.github/workflows/ci.yml</code>.
+              </p>
+              ${codeBlock(`cd cpp-to-python-lab
+python run_checks.py --smoke
+git init -b main
+git add .
+git commit -m "chore: initial cpp-to-python-lab repository"
+git remote add origin https://github.com/<USERNAME>/<REPO_NAME>.git
+git push -u origin main`, 'bash')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function toggleRoadmap(id) {
+      state.roadmapDone[id] = !state.roadmapDone[id];
+      saveState();
+      renderMain();
+    }
+
+    // --- 2. M00 DIAGNOSTIC ---
+    function viewM00() {
+      let score = 0;
+      M00_QUIZ.forEach(q => {
+        if (state.m00Quiz[q.id]?.checked && state.m00Quiz[q.id]?.correct) score++;
+      });
+
+      return `
+        <section class="space-y-6">
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6">
+            <h1 class="text-2xl font-bold">M00 — Chẩn đoán đầu vào</h1>
+            <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1">Tự trả lời trước khi xem gợi ý/đáp án để lộ rõ các thiên kiến từ C++.</p>
+          </div>
+
+          <!-- Part A -->
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-bold text-base">Phần A — Giải thích đoạn code gốc</h2>
+              <code class="px-2.5 py-1 rounded-lg bg-slate-900 text-blue-300 font-mono text-xs">a = list(map(int, input().split()))</code>
+            </div>
+            <div class="space-y-4">
+              ${M00_PART_A.map(item => `
+                <div class="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 space-y-2.5">
+                  <div class="font-medium text-sm">${escapeHtml(item.q)}</div>
+                  <textarea
+                    oninput="state.m00PartA['${item.id}'] = this.value; saveState();"
+                    placeholder="Nhập lời giải thích của bạn (tự lưu localStorage)..."
+                    rows="2"
+                    class="w-full rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  >${escapeHtml(state.m00PartA[item.id] || '')}</textarea>
+                  <button onclick="document.getElementById('hint_${item.id}').classList.toggle('hidden')" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline">
+                    Hiện / Ẩn gợi ý kiểm chứng
+                  </button>
+                  <div id="hint_${item.id}" class="hidden text-xs p-3 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 border border-blue-200 dark:border-blue-800/50">
+                    ${escapeHtml(item.hint)}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Part B Interactive Quiz -->
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-bold text-base">Phần B — Quiz tương tác 8 câu dự đoán output</h2>
+                <p class="text-xs text-slate-500 dark:text-zinc-400">Nhập output chính xác (kể cả dấu cách / ngoặc) rồi nhấn Kiểm tra.</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-mono text-sm font-bold">
+                  Điểm: ${score}/8
+                </span>
+                <button onclick="resetM00Quiz()" class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-zinc-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-zinc-800">
+                  Reset Quiz
+                </button>
+              </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              ${M00_QUIZ.map(q => {
+                const entry = state.m00Quiz[q.id] || {};
+                return `
+                  <div class="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 space-y-3 flex flex-col">
+                    <div class="text-sm font-semibold">${escapeHtml(q.title)}</div>
+                    <pre class="p-2.5 rounded-lg bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto">${escapeHtml(q.code)}</pre>
+                    <div class="flex gap-2 mt-auto">
+                      <input
+                        id="quiz_input_${q.id}"
+                        type="text"
+                        value="${escapeHtml(entry.guess || '')}"
+                        placeholder="Dự đoán output..."
+                        class="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                      />
+                      <button onclick="checkM00Question('${q.id}')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium">
+                        Kiểm tra
+                      </button>
+                    </div>
+                    ${entry.checked ? `
+                      <div class="text-xs p-2.5 rounded-lg border ${
+                        entry.correct
+                          ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                          : 'bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200'
+                      }">
+                        <div class="font-bold">${entry.correct ? '✅ CHÍNH XÁC!' : '❌ ĐÁP ÁN: ' + escapeHtml(q.answer)}</div>
+                        <p class="mt-1 opacity-90">${escapeHtml(q.explain)}</p>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function checkM00Question(qid) {
+      const q = M00_QUIZ.find(item => item.id === qid);
+      const val = document.getElementById('quiz_input_' + qid).value.trim();
+      state.m00Quiz[qid] = { guess: val, checked: true, correct: val === q.answer };
+      saveState();
+      renderMain();
+    }
+
+    function resetM00Quiz() {
+      state.m00Quiz = {};
+      saveState();
+      renderMain();
+      showToast('Đã reset quiz M00');
+    }
+
+    // --- 3. M01 INTERACTIVE I/O LAB ---
+    function viewM01Lab() {
+      const ioTable = [
+        ['1 số nguyên', 'n = int(input())'],
+        ['1 chuỗi', 's = input()'],
+        ['Nhiều số cùng dòng', 'a, b = map(int, input().split())'],
+        ['Danh sách số', 'a = list(map(int, input().split()))'],
+        ['Ma trận n dòng', 'a = [list(map(int, input().split())) for _ in range(n)]'],
+        ['Đọc đến EOF', 'for line in sys.stdin: ...'],
+        ['Đọc toàn bộ input', 'data = sys.stdin.read()'],
+        ['Đọc input lớn (nhanh)', 'tokens = sys.stdin.buffer.read().split()'],
+      ];
+
+      return `
+        <section class="space-y-6">
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6">
+            <h1 class="text-2xl font-bold">M01 — Phòng Lab I/O Tương Tác</h1>
+            <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1">
+              Phân biệt sống còn <strong>Line-based vs Token-based</strong>, <strong>split() vs split(" ")</strong>, và tối ưu RAM bằng <code>iter(tokens)</code> thay vì slicing <code>tokens[1:]</code>.
+              Mẹo EOF trên terminal: Linux/macOS nhấn <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-xs">Ctrl+D</kbd>, Windows nhấn <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-xs">Ctrl+Z</kbd> + <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-zinc-800 font-mono text-xs">Enter</kbd>.
+            </p>
+          </div>
+
+          <!-- Standard Patterns Table -->
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-200 dark:border-zinc-800 font-bold text-sm">Bảng chuẩn 8 mẫu nhập dữ liệu</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <tbody class="divide-y divide-slate-200 dark:divide-zinc-800">
+                  ${ioTable.map(([label, code]) => `
+                    <tr>
+                      <td class="px-4 py-2.5 font-medium w-1/3">${escapeHtml(label)}</td>
+                      <td class="px-4 py-2.5 font-mono text-xs text-blue-600 dark:text-blue-400">${escapeHtml(code)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Playground -->
+          <div class="rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-white dark:bg-zinc-900 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-bold text-base">Interactive I/O Parser Playground</h2>
+              <div class="flex flex-wrap gap-1.5">
+                ${Object.entries(IO_PRESETS).map(([k, p]) => `
+                  <button onclick="loadIOPreset('${k}')" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-zinc-700 text-xs font-mono hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:border-blue-400">
+                    ${escapeHtml(p.label)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-4">
+              <div class="space-y-3">
+                <label class="text-xs font-semibold text-slate-500 dark:text-zinc-400">Raw Input (có thể sửa trực tiếp):</label>
+                <textarea id="ioInputArea" rows="7" oninput="runIOPlayground()" class="w-full rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/50">${escapeHtml(IO_PRESETS.matrix_and_k.data)}</textarea>
+
+                <div class="space-y-1.5">
+                  <div class="text-xs font-semibold text-slate-500 dark:text-zinc-400">Chế độ phân tích:</div>
+                  <select id="ioModeSelect" onchange="runIOPlayground()" class="w-full rounded-xl border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-sm">
+                    <option value="line">Line-based (lọc dòng trống, tách ma trận &amp; k)</option>
+                    <option value="token">Token-based (như cin >> x)</option>
+                    <option value="split_default">split() — gom mọi whitespace</option>
+                    <option value="split_space">split(" ") — bẫy chuỗi rỗng ''</option>
+                    <option value="csv">CSV strict (giữ nguyên ô rỗng)</option>
+                    <option value="cmd">Commands (PUSH / POP / QUERY)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <div class="text-xs font-semibold text-slate-500 dark:text-zinc-400">Kết quả phân tích mô phỏng Python:</div>
+                <pre id="ioOutputArea" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-xs font-mono overflow-x-auto min-h-[140px] max-h-60 overflow-y-auto"></pre>
+                <div id="ioWarningArea" class="hidden text-xs p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200"></div>
+                <div id="ioSnippetArea"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function loadIOPreset(key) {
+      const p = IO_PRESETS[key];
+      document.getElementById('ioInputArea').value = p.data;
+      document.getElementById('ioModeSelect').value = p.mode;
+      runIOPlayground();
+    }
+
+    function runIOPlayground() {
+      const raw = document.getElementById('ioInputArea')?.value ?? '';
+      const mode = document.getElementById('ioModeSelect')?.value ?? 'line';
+      const outEl = document.getElementById('ioOutputArea');
+      const warnEl = document.getElementById('ioWarningArea');
+      const snipEl = document.getElementById('ioSnippetArea');
+      if (!outEl) return;
+
+      let result = '';
+      let warn = '';
+      let pyCode = '';
+
+      if (mode === 'line') {
+        const rawLines = raw.split(/\r?\n/);
+        const nonEmpty = rawLines.map(l => l.trim()).filter(Boolean);
+        if (rawLines.some(l => l.trim() === '')) {
+          warn = 'Phát hiện dòng trống thừa! Nếu không lọc dòng trống trước khi lấy lines[-1] sẽ nổ ValueError.';
+        }
+        const parsed = nonEmpty.map(l => l.split(/\s+/));
+        result = `lines = ${JSON.stringify(parsed, null, 2)}`;
+        pyCode = `lines = [l.strip() for l in sys.stdin.read().splitlines() if l.strip()]\nmatrix = [list(map(int, l.split())) for l in lines[:-1]]\nk = int(lines[-1])`;
+      } else if (mode === 'token') {
+        const tokens = raw.trim() ? raw.trim().split(/\s+/) : [];
+        result = `tokens (${tokens.length}) = ${JSON.stringify(tokens)}`;
+        pyCode = `it = iter(sys.stdin.buffer.read().split())\nn = int(next(it))\narr = [int(next(it)) for _ in range(n)]`;
+      } else if (mode === 'split_default') {
+        const tokens = raw.trim() ? raw.trim().split(/\s+/) : [];
+        result = `s.split() -> ${JSON.stringify(tokens)}`;
+        pyCode = `tokens = raw.split()  # Gom mọi whitespace & bỏ đầu/cuối`;
+      } else if (mode === 'split_space') {
+        const tokens = raw.split(' ');
+        if (tokens.includes('')) {
+          warn = 'CẢNH BÁO: split(" ") sinh ra chuỗi rỗng "" — nếu đưa vào map(int, ...) sẽ nổ ValueError ngay lập tức!';
+        }
+        result = `s.split(" ") -> ${JSON.stringify(tokens)}`;
+        pyCode = `# KHÔNG dùng split(" ") cho dữ liệu CP!\ntokens = raw.split(" ")`;
+      } else if (mode === 'csv') {
+        const rows = raw.split(/\r?\n/).filter(l => l.trim() !== '').map(l => l.split(',').map(c => c.trim()));
+        result = JSON.stringify(rows, null, 2);
+        pyCode = `rows = [[c.strip() for c in line.split(",")] for line in raw.splitlines() if line.strip()]`;
+      } else if (mode === 'cmd') {
+        const cmds = raw.split(/\r?\n/).filter(l => l.trim()).map(l => {
+          const parts = l.trim().split(/\s+/);
+          return [parts[0].toUpperCase(), parts.slice(1).map(Number)];
+        });
+        result = JSON.stringify(cmds, null, 2);
+        pyCode = `for line in raw.splitlines():\n    parts = line.split()\n    if not parts: continue\n    cmd, args = parts[0].upper(), list(map(int, parts[1:]))`;
+      }
+
+      outEl.textContent = result;
+      if (warn) {
+        warnEl.textContent = '⚠️ ' + warn;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+      snipEl.innerHTML = codeBlock(pyCode, 'python');
+    }
+
+    // --- 4. CHEATSHEET & 10 TRAPS ---
+    function viewCheatsheet() {
+      return `
+        <section class="space-y-6">
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h1 class="text-2xl font-bold">Đối chiếu C++ (STL) ↔ Python</h1>
+              <input id="stlFilterInput" type="text" oninput="filterSTLTable(this.value)" placeholder="Lọc STL / Python..." class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 dark:bg-zinc-950 text-xs uppercase text-slate-500 dark:text-zinc-400 border-b border-slate-200 dark:border-zinc-800">
+                  <tr>
+                    <th class="px-3 py-2.5">C++ STL</th>
+                    <th class="px-3 py-2.5">Python</th>
+                    <th class="px-3 py-2.5">Độ phức tạp</th>
+                    <th class="px-3 py-2.5">Khác biệt sống còn</th>
+                  </tr>
+                </thead>
+                <tbody id="stlTableBody" class="divide-y divide-slate-200 dark:divide-zinc-800">
+                  ${renderSTLRows(STL_MAPPING)}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 10 Hidden Traps Accordion -->
+          <div class="space-y-3">
+            <h2 class="text-xl font-bold">10 "Cú lừa" chí mạng cho dân C++</h2>
+            <div class="space-y-2">
+              ${TEN_TRAPS.map(t => `
+                <details class="group rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+                  <summary class="px-4 py-3 cursor-pointer font-semibold text-sm flex items-center justify-between hover:bg-slate-50 dark:hover:bg-zinc-800/50">
+                    <span><span class="font-mono text-rose-500 mr-2">#${t.id}</span>${escapeHtml(t.title)}</span>
+                    <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+                  </summary>
+                  <div class="p-4 pt-2 grid md:grid-cols-2 gap-3 border-t border-slate-100 dark:border-zinc-800">
+                    <div>
+                      <div class="text-xs font-semibold text-rose-600 dark:text-rose-400 mb-1.5">❌ Code dễ sập</div>
+                      ${codeBlock(t.bad, 'python')}
+                    </div>
+                    <div>
+                      <div class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1.5">✅ Cách sửa chuẩn</div>
+                      ${codeBlock(t.good, 'python')}
+                    </div>
+                  </div>
+                </details>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 4 Strategies Replacing std::set / std::map -->
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 space-y-3">
+            <h2 class="font-bold text-base">4 chiến lược thay thế <code>std::set</code> / <code>std::map</code> (Ordered BST)</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 dark:bg-zinc-950 text-xs uppercase text-slate-500 dark:text-zinc-400 border-b border-slate-200 dark:border-zinc-800">
+                  <tr><th class="px-3 py-2">Tình huống</th><th class="px-3 py-2">Chiến lược chuẩn Python</th><th class="px-3 py-2">Độ phức tạp</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-zinc-800">
+                  <tr><td class="px-3 py-2.5">Min/max + xóa bất kỳ</td><td class="px-3 py-2.5 font-mono text-xs">heapq + lazy deletion dict</td><td class="px-3 py-2.5 font-mono text-xs text-emerald-600 dark:text-emerald-400">O(log n) amort</td></tr>
+                  <tr><td class="px-3 py-2.5">Offline query + lower_bound / k-th</td><td class="px-3 py-2.5 font-mono text-xs">Coordinate Compression + BIT</td><td class="px-3 py-2.5 font-mono text-xs text-emerald-600 dark:text-emerald-400">O(log n)</td></tr>
+                  <tr><td class="px-3 py-2.5">Insert/delete + bisect động trên OJ</td><td class="px-3 py-2.5 font-mono text-xs">Sqrt decomposition bucket list</td><td class="px-3 py-2.5 font-mono text-xs text-amber-600 dark:text-amber-400">O(√n) thực tế nhanh</td></tr>
+                  <tr><td class="px-3 py-2.5">Dự án phần mềm (cài được package)</td><td class="px-3 py-2.5 font-mono text-xs">sortedcontainers.SortedList</td><td class="px-3 py-2.5 font-mono text-xs text-emerald-600 dark:text-emerald-400">O(log n)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSTLRows(rows) {
+      return rows.map(r => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-zinc-800/40">
+          <td class="px-3 py-2.5 font-mono text-xs font-semibold whitespace-nowrap">${escapeHtml(r.cpp)}</td>
+          <td class="px-3 py-2.5 font-mono text-xs text-blue-600 dark:text-blue-400 whitespace-nowrap">${escapeHtml(r.py)}</td>
+          <td class="px-3 py-2.5 font-mono text-xs whitespace-nowrap">${escapeHtml(r.cx)}</td>
+          <td class="px-3 py-2.5 text-xs text-slate-600 dark:text-zinc-400">${escapeHtml(r.diff)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function filterSTLTable(q) {
+      const s = q.trim().toLowerCase();
+      const filtered = STL_MAPPING.filter(r =>
+        r.cpp.toLowerCase().includes(s) || r.py.toLowerCase().includes(s) || r.diff.toLowerCase().includes(s)
+      );
+      document.getElementById('stlTableBody').innerHTML = renderSTLRows(filtered);
+    }
+
+    // --- 5. BUILT-INS & LIBRARIES ---
+    function viewBuiltins() {
+      return `
+        <section class="space-y-6">
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold">Tra cứu Hàm &amp; Thư viện Python</h1>
+              <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1">Chỉ để tra cứu nhanh — đừng học thuộc lòng từng hàm.</p>
+            </div>
+            <input type="text" oninput="filterBuiltins(this.value)" placeholder="Lọc tên hàm hoặc công dụng..." class="px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
+          </div>
+
+          <div id="builtinsContainer" class="grid lg:grid-cols-2 gap-5">
+            ${renderBuiltinsCards('')}
+          </div>
+
+          <!-- Libraries A/B/C -->
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 space-y-4">
+            <h2 class="font-bold text-lg">Thư viện Python quan trọng (Nhóm A / B / C)</h2>
+            <div class="grid md:grid-cols-3 gap-4 text-sm">
+              <div class="p-4 rounded-xl border border-emerald-300 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-2">
+                <div class="font-bold text-emerald-700 dark:text-emerald-400">Nhóm A — Cần học sớm</div>
+                <ul class="space-y-1.5 text-xs">
+                  <li><code>sys</code>: stdin, stdout, EOF, buffer.read()</li>
+                  <li><code>collections</code>: deque, Counter, defaultdict</li>
+                  <li><code>heapq</code>: Min-heap, đảo dấu max-heap, tie-break</li>
+                  <li><code>bisect</code>: bisect_left, bisect_right (insort là O(n))</li>
+                  <li><code>math</code>: gcd, lcm, isqrt, ceil, floor, log, inf</li>
+                </ul>
+              </div>
+              <div class="p-4 rounded-xl border border-blue-300 dark:border-blue-800/60 bg-blue-50/50 dark:bg-blue-950/20 space-y-2">
+                <div class="font-bold text-blue-700 dark:text-blue-400">Nhóm B — Thuật toán nâng cao</div>
+                <ul class="space-y-1.5 text-xs">
+                  <li><code>itertools</code>: permutations, combinations, product</li>
+                  <li><code>functools</code>: cmp_to_key, reduce, cache/lru_cache (cẩn thận leak trên self!)</li>
+                  <li><code>operator</code>, <code>random</code>, <code>re</code>, <code>string</code></li>
+                </ul>
+              </div>
+              <div class="p-4 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950/40 space-y-2">
+                <div class="font-bold">Nhóm C — Phát triển phần mềm</div>
+                <ul class="space-y-1.5 text-xs">
+                  <li><code>os</code>, <code>pathlib</code>, <code>json</code>, <code>csv</code>, <code>datetime</code></li>
+                  <li><code>subprocess</code>, <code>logging</code>, <code>unittest</code>, <code>argparse</code></li>
+                  <li class="pt-1 border-t border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400">
+                    Modern Tooling: <code>pyproject.toml</code>, <code>ruff</code>, <code>mypy</code>, <code>pytest</code>, <code>uv</code>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderBuiltinsCards(query) {
+      const q = query.trim().toLowerCase();
+      return BUILTINS_GROUPS.map(g => {
+        const rows = g.items.filter(([fn, desc]) => fn.toLowerCase().includes(q) || desc.toLowerCase().includes(q));
+        if (!rows.length) return '';
+        return `
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-zinc-800 font-bold text-sm">${escapeHtml(g.title)}</div>
+            ${g.note ? `<div class="px-4 py-2 text-xs bg-amber-50/70 dark:bg-amber-950/20 text-amber-800 dark:text-amber-300 border-b border-slate-200 dark:border-zinc-800">${escapeHtml(g.note)}</div>` : ''}
+            <table class="w-full text-xs text-left">
+              <tbody class="divide-y divide-slate-100 dark:divide-zinc-800">
+                ${rows.map(([fn, desc]) => `
+                  <tr>
+                    <td class="px-4 py-2 font-mono font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">${escapeHtml(fn)}</td>
+                    <td class="px-4 py-2 text-slate-600 dark:text-zinc-400">${escapeHtml(desc)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }).join('') || `<div class="col-span-2 text-sm text-slate-500 p-4">Không tìm thấy hàm phù hợp.</div>`;
+    }
+
+    function filterBuiltins(q) {
+      document.getElementById('builtinsContainer').innerHTML = renderBuiltinsCards(q);
+    }
+
+    // --- 6. MODULES M01-M07 ---
+    function viewModules() {
+      const modKeys = Object.keys(MODULES_DATA);
+      const curKey = modKeys.includes(state.activeModule) ? state.activeModule : 'm01';
+      const mod = MODULES_DATA[curKey];
+
+      return `
+        <section class="space-y-6">
+          <div class="flex flex-wrap gap-2">
+            ${modKeys.map(k => {
+              const exs = MODULES_DATA[k].exercises;
+              const done = exs.filter(e => state.exercisesDone[e.id]).length;
+              const active = k === curKey;
+              return `
+                <button onclick="state.activeModule='${k}'; saveState(); renderMain();" class="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold border transition-colors ${
+                  active
+                    ? 'bg-blue-600 text-white border-blue-600'
+                    : 'bg-white dark:bg-zinc-900 border-slate-200 dark:border-zinc-800 hover:border-blue-400'
+                }">
+                  ${k.toUpperCase()} (${done}/${exs.length})
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 space-y-4">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-bold">${escapeHtml(mod.title)}</h1>
+              <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1">${escapeHtml(mod.goal)}</p>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-slate-500 dark:text-zinc-400 mb-2">Code tham khảo chuẩn — ${escapeHtml(mod.refCodeTitle)}</div>
+              ${codeBlock(mod.refCode, 'python')}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-base">Kho bài tập <code>exercises.py</code> (KHÔNG giải sẵn)</h2>
+              <span class="text-xs font-mono text-slate-500 dark:text-zinc-400">python run_checks.py ${curKey}</span>
+            </div>
+            <div class="grid gap-3">
+              ${mod.exercises.map(ex => {
+                const done = !!state.exercisesDone[ex.id];
+                return `
+                  <div class="p-4 rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-start gap-3.5 ${done ? 'opacity-70' : ''}">
+                    <input type="checkbox" ${done ? 'checked' : ''} onchange="state.exercisesDone['${ex.id}'] = !state.exercisesDone['${ex.id}']; saveState(); renderMain();" class="mt-1 w-4 h-4 rounded accent-emerald-500 cursor-pointer shrink-0" />
+                    <div class="flex-1 min-w-0 space-y-1.5">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <code class="font-mono text-sm font-bold text-blue-600 dark:text-blue-400">${escapeHtml(ex.name)}</code>
+                        ${done ? `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">PASS</span>` : ''}
+                      </div>
+                      <p class="text-sm text-slate-700 dark:text-zinc-300">${escapeHtml(ex.desc)}</p>
+                      <div class="grid sm:grid-cols-2 gap-2 pt-1 text-xs">
+                        <div class="p-2 rounded-lg bg-slate-50 dark:bg-zinc-950 border border-slate-200 dark:border-zinc-800">
+                          <span class="font-semibold text-blue-600 dark:text-blue-400">Gợi ý:</span> ${escapeHtml(ex.hint)}
+                        </div>
+                        <div class="p-2 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50">
+                          <span class="font-semibold text-rose-600 dark:text-rose-400">Bẫy C++:</span> ${escapeHtml(ex.trap)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // --- 7. CAPSTONE OJ_TESTER & STRESS DEMO ---
+    function viewOJTester() {
+      return `
+        <section class="space-y-6">
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 space-y-3">
+            <h1 class="text-2xl font-bold">Capstone: <code>oj_tester</code> &amp; Stress-Test Demo</h1>
+            <p class="text-sm text-slate-600 dark:text-zinc-400">
+              CLI chạy test cục bộ kiểu Online Judge (bắt đủ 4 verdict <code class="text-emerald-500">AC</code> / <code class="text-rose-500">WA</code> / <code class="text-amber-500">TLE</code> / <code class="text-purple-500">RE</code>) bằng <code>subprocess.run(..., timeout=...)</code> và <code>difflib.unified_diff</code>.
+            </p>
+            ${codeBlock(`python -m mini_project.oj_tester.cli --help
+python -m mini_project.oj_tester.stress_demo`, 'bash')}
+          </div>
+
+          <!-- Browser Stress Test Demo -->
+          <div class="rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-white dark:bg-zinc-900 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-bold text-base">Mô phỏng Stress Test trên trình duyệt</h2>
+                <p class="text-xs text-slate-500 dark:text-zinc-400">So sánh Brute Force Max Subarray vs Buggy Kadane (<code>best = 0</code> sai khi toàn số âm).</p>
+              </div>
+              <button onclick="runStressDemoJS()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm">
+                Chạy Stress Test
+              </button>
+            </div>
+            <pre id="stressLog" class="p-4 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono min-h-[140px] max-h-72 overflow-y-auto">Nhấn "Chạy Stress Test" để tự sinh test ngẫu nhiên cho đến khi tìm được phản ví dụ...</pre>
+          </div>
+
+          <!-- Portfolio Expansion Tasks -->
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 space-y-3">
+            <h2 class="font-bold text-base">4 nhiệm vụ mở rộng biến thành portfolio trên GitHub</h2>
+            <ol class="list-decimal list-inside space-y-2 text-sm text-slate-700 dark:text-zinc-300">
+              <li>Hoàn thiện subcommand <code>run --solution sol.py --tests-dir tests_dir --timeout 2.0</code>.</li>
+              <li>Thêm cờ <code>--ignore-trailing-ws</code> (chuẩn hóa so sánh theo dòng hoặc token giống OJ thật).</li>
+              <li>Hỗ trợ chạy cả binary C++ (<code>./sol</code>) lẫn Python (<code>python sol.py</code>).</li>
+              <li>Thêm subcommand <code>stress --gen gen.py --brute brute.py --fast fast.py --iters 200</code> xuất phản ví dụ ra <code>hack.in</code>.</li>
+            </ol>
+          </div>
+        </section>
+      `;
+    }
+
+    function runStressDemoJS() {
+      const log = [];
+      function brute(arr) {
+        let best = arr[0];
+        for (let i = 0; i < arr.length; i++) {
+          let cur = 0;
+          for (let j = i; j < arr.length; j++) {
+            cur += arr[j];
+            if (cur > best) best = cur;
+          }
+        }
+        return best;
+      }
+      function buggyKadane(arr) {
+        let best = 0, cur = 0;
+        for (const x of arr) {
+          cur = Math.max(0, cur + x);
+          best = Math.max(best, cur);
+        }
+        return best;
+      }
+
+      for (let step = 1; step <= 200; step++) {
+        const n = Math.floor(Math.random() * 6) + 1;
+        const arr = Array.from({ length: n }, () => Math.floor(Math.random() * 16) - 10);
+        const exp = brute(arr);
+        const got = buggyKadane(arr);
+        if (exp !== got) {
+          log.push(`[WA!] Tìm thấy phản ví dụ tại test #${step}:`);
+          log.push(`  arr               = [${arr.join(', ')}]`);
+          log.push(`  expected (brute)  = ${exp}`);
+          log.push(`  got (buggy_kadane)= ${got}`);
+          log.push(`\nBài học: luôn stress-test khi khởi tạo best = 0 thay vì arr[0] hoặc -inf!`);
+          break;
+        } else {
+          log.push(`[AC] Test #${step}: arr=[${arr.join(', ')}] -> ${got}`);
+        }
+      }
+      document.getElementById('stressLog').textContent = log.join('\n');
+    }
+
+    // --- 8. GLOSSARY & CRITICAL REVIEW ---
+    function viewGlossary() {
+      return `
+        <section class="space-y-6">
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-bold">Từ điển Anh–Việt (Flashcards)</h1>
+              <p class="text-sm text-slate-600 dark:text-zinc-400 mt-1">Bấm vào từng thẻ để lật xem định nghĩa tiếng Việt.</p>
+            </div>
+            <input type="text" oninput="filterGlossary(this.value)" placeholder="Tìm thuật ngữ..." class="px-3 py-2 rounded-xl border border-slate-300 dark:border-zinc-700 bg-slate-50 dark:bg-zinc-950 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50" />
+          </div>
+
+          <div id="glossaryGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${renderGlossaryCards('')}
+          </div>
+
+          <!-- Critical Review Checklist -->
+          <div class="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-bold text-base">Checklist Tư duy Phản biện (5 câu sau mỗi module)</h2>
+                <p class="text-xs text-slate-500 dark:text-zinc-400">Ghi chú tự lưu localStorage — có thể Export / Import JSON để sao lưu sang máy khác.</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="exportProgressJSON()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium">Export JSON</button>
+                <label class="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-zinc-700 text-xs font-medium cursor-pointer hover:bg-slate-100 dark:hover:bg-zinc-800">
+                  Import JSON
+                  <input type="file" accept="application/json" onchange="importProgressJSON(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              ${REVIEW_QUESTIONS.map((rq, idx) => `
+                <div class="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/50 space-y-2">
+                  <div class="text-sm font-semibold"><span class="text-blue-600 dark:text-blue-400 font-mono">${idx + 1}. ${escapeHtml(rq.key)}:</span> ${escapeHtml(rq.desc)}</div>
+                  <textarea
+                    rows="2"
+                    oninput="state.reviewNotes['${rq.key}'] = this.value; saveState();"
+                    placeholder="Ghi chú tự đánh giá của bạn..."
+                    class="w-full rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+                  >${escapeHtml(state.reviewNotes[rq.key] || '')}</textarea>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderGlossaryCards(q) {
+      const s = q.trim().toLowerCase();
+      return GLOSSARY.filter(g => g.en.toLowerCase().includes(s) || g.vi.toLowerCase().includes(s))
+        .map(g => `
+          <button onclick="this.classList.toggle('flipped')" class="flashcard h-28 text-left focus:outline-none">
+            <div class="flashcard-inner relative w-full h-full">
+              <div class="flashcard-front absolute inset-0 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 flex flex-col justify-between">
+                <div class="text-sm font-bold text-blue-600 dark:text-blue-400">${escapeHtml(g.en)}</div>
+                <div class="text-[11px] text-slate-400">Bấm để lật nghĩa ↻</div>
+              </div>
+              <div class="flashcard-back absolute inset-0 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 p-4 flex items-center">
+                <div class="text-xs leading-relaxed text-emerald-950 dark:text-emerald-100">${escapeHtml(g.vi)}</div>
+              </div>
+            </div>
+          </button>
+        `).join('');
+    }
+
+    function filterGlossary(q) {
+      document.getElementById('glossaryGrid').innerHTML = renderGlossaryCards(q);
+    }
+
+    function exportProgressJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cpp-to-python-lab-progress.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file JSON!');
+    }
+
+    function importProgressJSON(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          state = { ...structuredClone(defaultState), ...parsed };
+          saveState();
+          renderNav();
+          renderMain();
+          showToast('Đã nhập tiến độ thành công!');
+        } catch {
+          showToast('File JSON không hợp lệ');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // BOOTSTRAP EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      state.theme = isDark ? 'dark' : 'light';
+      saveState();
+    });
+
+    document.getElementById('openSidebarBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.remove('hidden');
+    });
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarOverlay').addEventListener('click', closeMobileSidebar);
+
+    const searchInput = document.getElementById('globalSearchInput');
+    searchInput.addEventListener('input', e => handleGlobalSearch(e.target.value));
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      searchInput.value = '';
+      handleGlobalSearch('');
+    });
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === 'Escape') {
+        document.getElementById('globalSearchResults').classList.add('hidden');
+      }
+    });
+
+    document.addEventListener('click', e => {
+      const wrap = searchInput.parentElement;
+      if (!wrap.contains(e.target)) {
+        document.getElementById('globalSearchResults').classList.add('hidden');
+      }
+    });
+
+    // Initial render
+    renderNav();
+    renderMain();
+    updateProgressUI();
+  </script>
+</body>
+</html>
